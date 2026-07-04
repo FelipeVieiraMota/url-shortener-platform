@@ -1,0 +1,10 @@
+.DS_Store
+.idea/
+**/target/
+
+# Local environment overrides and secrets
+.env
+**/.env
+deploy/certs/
+deploy/env/*/jwt-secret.env
+*.p12

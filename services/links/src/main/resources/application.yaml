@@ -1,0 +1,91 @@
+server:
+  port: ${SERVER_PORT:5000}
+
+spring:
+  application:
+    name: links
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+  cache:
+    type: redis
+    redis:
+      time-to-live: 10m
+      cache-null-values: false
+  boot:
+    admin:
+      client:
+        enabled: ${SPRING_BOOT_ADMIN_CLIENT_ENABLED:false}
+        auto-registration: ${SPRING_BOOT_ADMIN_CLIENT_AUTO_REGISTRATION:false}
+        instance:
+          service-host-type: IP
+          service-url: http://${spring.cloud.client.ip-address}:${server.port}
+          management-url: http://${spring.cloud.client.ip-address}:${server.port}/actuator
+          health-url: http://${spring.cloud.client.ip-address}:${server.port}/actuator/health
+
+  datasource:
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+
+  flyway:
+    enabled: ${SPRING_FLYWAY_ENABLED:true}
+
+app:
+  security:
+    public-paths:
+      - /r/**
+      - /api/v1/links/api-docs/**
+      - /api/v1/links/swagger-ui/**
+      - /swagger-ui/**
+      - /actuator/health
+      - /actuator/info
+      - /error
+    jwt:
+      secret: ${APP_SECURITY_JWT_SECRET}
+      issuer: ${APP_SECURITY_JWT_ISSUER:url-shortener-authenticator}
+      audience: ${APP_SECURITY_JWT_AUDIENCE:url-shortener-api}
+
+eureka:
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.uuid}
+    non-secure-port: ${server.port}
+    metadata-map:
+      management.context-path: /actuator
+  client:
+    register-with-eureka: ${EUREKA_CLIENT_REGISTER_WITH_EUREKA:false}
+    fetch-registry: ${EUREKA_CLIENT_FETCH_REGISTRY:false}
+    service-url:
+      defaultZone: ${EUREKA_DEFAULT_ZONE:http://localhost:8761/eureka/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  swagger-ui:
+    path: /api/v1/links/swagger-ui
+    enabled: ${SPRINGDOC_SWAGGER_UI_ENABLED:true}
+    disable-swagger-default-url: true
+    url: /api/v1/links/api-docs
+    display-request-duration: true
+    persist-authorization: true
+  api-docs:
+    path: /api/v1/links/api-docs
+    enabled: ${SPRINGDOC_API_DOCS_ENABLED:true}
+
+logging:
+  level:
+    org.springframework.security: ${LOGGING_LEVEL_SECURITY:INFO}
+    org.springframework.web: ${LOGGING_LEVEL_WEB:INFO}
