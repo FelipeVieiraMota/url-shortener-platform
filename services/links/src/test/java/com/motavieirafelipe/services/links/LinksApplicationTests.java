@@ -1,7 +1,7 @@
 package com.motavieirafelipe.services.links;
 
 import com.motavieirafelipe.services.links.domain.entity.Link;
-import com.motavieirafelipe.services.links.repository.LinkRepository;
+import com.motavieirafelipe.services.links.repository.ILinkRepository;
 import com.motavieirafelipe.services.links.domain.events.ClickCountEventPublisher;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -46,14 +46,14 @@ class LinksApplicationTests {
     private MockMvc mockMvc;
 
     @Autowired
-    private LinkRepository linkRepository;
+    private ILinkRepository ILinkRepository;
 
     @Autowired
     private RecordingClickCountEventPublisher clickCountEventPublisher;
 
     @BeforeEach
     void cleanDatabase() {
-        linkRepository.deleteAll();
+        ILinkRepository.deleteAll();
         clickCountEventPublisher.clear();
     }
 
@@ -92,7 +92,7 @@ class LinksApplicationTests {
 
     @Test
     void shouldNotExposeAnotherUsersLink() throws Exception {
-        final Link link = linkRepository.save(Link.builder()
+        final Link link = ILinkRepository.save(Link.builder()
                 .shortCode("Owner123")
                 .originalUrl("https://example.com/private")
                 .ownerId(UUID.randomUUID())
@@ -105,7 +105,7 @@ class LinksApplicationTests {
 
     @Test
     void shouldRedirectPublicLinkAndPublishClickCountEvent() throws Exception {
-        final Link link = linkRepository.save(Link.builder()
+        final Link link = ILinkRepository.save(Link.builder()
                 .shortCode("GoThere1")
                 .originalUrl("https://example.com/destination")
                 .ownerId(UUID.randomUUID())
@@ -115,7 +115,7 @@ class LinksApplicationTests {
                 .andExpect(status().isFound())
                 .andExpect(header().string(HttpHeaders.LOCATION, "https://example.com/destination"));
 
-        assertThat(linkRepository.findById(link.getId()).orElseThrow().getClickCount()).isZero();
+        assertThat(ILinkRepository.findById(link.getId()).orElseThrow().getClickCount()).isZero();
         assertThat(clickCountEventPublisher.publishedLinkIds()).containsExactly(link.getId());
     }
 
@@ -134,7 +134,7 @@ class LinksApplicationTests {
     @Test
     void shouldDeactivateLink() throws Exception {
         final UUID ownerId = UUID.randomUUID();
-        final Link link = linkRepository.save(Link.builder()
+        final Link link = ILinkRepository.save(Link.builder()
                 .shortCode("Disable1")
                 .originalUrl("https://example.com/disabled")
                 .ownerId(ownerId)
@@ -150,7 +150,7 @@ class LinksApplicationTests {
 
     @Test
     void shouldNotRedirectExpiredLink() throws Exception {
-        final Link link = linkRepository.save(Link.builder()
+        final Link link = ILinkRepository.save(Link.builder()
                 .shortCode("Expired1")
                 .originalUrl("https://example.com/expired")
                 .ownerId(UUID.randomUUID())

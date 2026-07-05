@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface LinkRepository extends JpaRepository<@NonNull Link, @NonNull UUID> {
+public interface ILinkRepository extends JpaRepository<@NonNull Link, @NonNull UUID> {
 
     boolean existsByShortCode(String shortCode);
 

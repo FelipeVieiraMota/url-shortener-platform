@@ -4,7 +4,9 @@ import com.motavieirafelipe.services.links.configuration.OpenApiConfiguration;
 import com.motavieirafelipe.services.links.domain.dto.request.CreateLinkRequest;
 import com.motavieirafelipe.services.links.domain.dto.response.LinkResponse;
 import com.motavieirafelipe.services.links.domain.security.JwtPrincipal;
-import com.motavieirafelipe.services.links.service.LinkService;
+import com.motavieirafelipe.services.links.service.link.contracts.ILinkCreation;
+import com.motavieirafelipe.services.links.service.link.contracts.ILinkDeactivation;
+import com.motavieirafelipe.services.links.service.link.contracts.ILinkFetch;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
@@ -31,7 +33,9 @@ import java.util.UUID;
 @SecurityRequirement(name = "bearerAuth")
 public class LinkController {
 
-    private final LinkService linkService;
+    private final ILinkCreation linkCreation;
+    private final ILinkDeactivation linkDeactivation;
+    private final ILinkFetch linkFetch;
 
     @PostMapping
     @Operation(summary = "Create a short link")
@@ -41,7 +45,7 @@ public class LinkController {
             @AuthenticationPrincipal final JwtPrincipal principal,
             @Valid @RequestBody final CreateLinkRequest request
     ) {
-        final LinkResponse response = linkService.create(principal.userId(), request);
+        final LinkResponse response = linkCreation.create(principal.userId(), request);
         return ResponseEntity
                 .created(URI.create("/api/v1/links/" + response.id()))
                 .body(response);
@@ -52,7 +56,7 @@ public class LinkController {
     @SecurityRequirement(name = OpenApiConfiguration.BEARER_AUTH)
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public List<LinkResponse> list(@AuthenticationPrincipal final JwtPrincipal principal) {
-        return linkService.listByOwner(principal.userId());
+        return linkFetch.fetchAllByOwnerIdOrderByCreatedAtDesc(principal.userId());
     }
 
     @GetMapping("/{id}")
@@ -63,7 +67,7 @@ public class LinkController {
             @AuthenticationPrincipal final JwtPrincipal principal,
             @PathVariable final UUID id
     ) {
-        return linkService.findByOwner(principal.userId(), id);
+        return linkFetch.fetchByIdAndOwnerId(principal.userId(), id);
     }
 
     @DeleteMapping("/{id}")
@@ -74,7 +78,7 @@ public class LinkController {
             @AuthenticationPrincipal final JwtPrincipal principal,
             @PathVariable final UUID id
     ) {
-        linkService.deactivate(principal.userId(), id);
+        linkDeactivation.deactivate(principal.userId(), id);
         return ResponseEntity.noContent().build();
     }
 }

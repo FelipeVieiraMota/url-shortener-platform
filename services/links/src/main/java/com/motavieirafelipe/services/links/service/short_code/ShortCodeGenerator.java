@@ -1,5 +1,6 @@
-package com.motavieirafelipe.services.links.service;
+package com.motavieirafelipe.services.links.service.short_code;
 
+import com.motavieirafelipe.services.links.service.short_code.contracts.IShortCodeGenerator;
 import org.springframework.stereotype.Component;
 
 import java.security.SecureRandom;

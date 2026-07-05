@@ -1,4 +1,4 @@
-package com.motavieirafelipe.services.links.service;
+package com.motavieirafelipe.services.links.service.publish;
 
 import com.motavieirafelipe.services.links.domain.events.ClickCountEventPublisher;
 import lombok.RequiredArgsConstructor;

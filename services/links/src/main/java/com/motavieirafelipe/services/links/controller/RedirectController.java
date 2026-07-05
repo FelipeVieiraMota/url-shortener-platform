@@ -1,6 +1,6 @@
 package com.motavieirafelipe.services.links.controller;
 
-import com.motavieirafelipe.services.links.service.LinkService;
+import com.motavieirafelipe.services.links.service.link.contracts.ILinkResolution;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
@@ -16,14 +16,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class RedirectController {
 
-    private final LinkService linkService;
+    private final ILinkResolution linkResolution;
 
     @GetMapping("/{shortCode}")
     @Operation(summary = "Redirect a public short link")
     public ResponseEntity<@NonNull Void> redirect(@PathVariable final String shortCode) {
         return ResponseEntity
                 .status(HttpStatus.FOUND)
-                .location(linkService.resolve(shortCode))
+                .location(linkResolution.resolve(shortCode))
                 .build();
     }
 }

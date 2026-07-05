@@ -9,7 +9,7 @@ import java.time.Clock;
 public class ApplicationConfiguration {
 
     @Bean
-    Clock clock() {
+    public Clock clock() {
         return Clock.systemUTC();
     }
 }

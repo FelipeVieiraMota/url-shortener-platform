@@ -1,5 +1,6 @@
 package com.motavieirafelipe.services.links.configuration;
 
+import com.motavieirafelipe.services.links.service.AbstractJwtTokenParser;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -20,7 +21,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final String BEARER_PREFIX = "Bearer ";
 
-    private final JwtTokenParser jwtTokenParser;
+    private final AbstractJwtTokenParser jwtTokenParserService;
 
     @Override
     protected void doFilterInternal(
@@ -38,7 +39,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             final String token = authorization.substring(BEARER_PREFIX.length()).trim();
             final var context = SecurityContextHolder.createEmptyContext();
-            context.setAuthentication(jwtTokenParser.parse(token));
+            context.setAuthentication(jwtTokenParserService.parse(token));
             SecurityContextHolder.setContext(context);
         } catch (JwtException | IllegalArgumentException exception) {
             SecurityContextHolder.clearContext();
